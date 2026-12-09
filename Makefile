@@ -50,7 +50,21 @@ gpu_burn: gpu_burn-drv.o compare.fatbin
 	PATH="${PATH}:${CCPATH}:." ${NVCC} ${NVCCFLAGS} -fatbin $< -o $@
 
 clean:
-	$(RM) *.fatbin *.o gpu_burn
+	$(RM) *.fatbin *.o gpu_burn gpu_burn_supa
+
+SUPA_SDK ?= /usr/local/birensupa/sdk/latest
+SUPA_ARCH ?= arch_20
+BRCC ?= $(SUPA_SDK)/brcc/bin/brcc
+SUPA_LIB := $(SUPA_SDK)/targets/x86_64-linux/lib
+
+.PHONY: supa
+supa: gpu_burn_supa
+
+gpu_burn_supa: supa/burn.cu supa/options.hpp
+	SUPA_PATH="$(SUPA_SDK)/supa" PATH="$(SUPA_SDK)/brcc/bin:$$PATH" \
+	  "$(BRCC)" -x supa --supa-gpu-arch=$(SUPA_ARCH) -std=c++17 -O3 \
+	  -I"$(SUPA_SDK)/sublas/include" $< -L"$(SUPA_LIB)" -lsublas \
+	  -Wl,-rpath,$(SUPA_LIB) -o $@
 
 image:
 	docker build --build-arg COMPUTE=${COMPUTE} --build-arg CUDA_VERSION=${CUDA_VERSION} --build-arg IMAGE_DISTRO=${IMAGE_DISTRO} -t ${IMAGE_NAME} .

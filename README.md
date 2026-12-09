@@ -3,6 +3,14 @@
 Multi-GPU CUDA stress test
 <http://wili.cc/blog/gpu-burn.html>
 
+## Biren SUPA
+
+This fork adds a single-device Biren backend. Build it with `make supa` and run
+`./gpu_burn_supa --self-test 60` for an FP32 GEMM burn, or select
+`--mode fma --dtype fp16|fp32|fp64` for an arithmetic-only workload.
+The [SUPA build and usage guide (中文)](supa/README.md) covers SDK setup,
+memory coverage, error detection and exit codes. The CUDA build is described below.
+
 - [gpu-burn](#gpu-burn)
   - [Easy docker build and run](#easy-docker-build-and-run)
   - [Binary packages](#binary-packages)
